@@ -1,62 +1,62 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Extrator Atualizável CLX</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Extrator de Dados CLX</title>
 
   <style>
-    body {
+    body{
       font-family: Arial, sans-serif;
       background: #0d1117;
       color: #fff;
-      padding: 20px;
+      padding:20px;
     }
-    h1 {
-      text-align: center;
-      margin-bottom: 20px;
+    h1{
+      text-align:center;
+      margin-bottom:20px;
     }
-    input,
-    button {
-      width: 100%;
-      padding: 10px;
-      margin-top: 10px;
-      border-radius: 8px;
-      border: none;
-      font-size: 16px;
+    input, button{
+      width:100%;
+      padding:10px;
+      margin-top:10px;
+      border-radius:8px;
+      border:none;
+      font-size:16px;
     }
-    input {
-      background: #111827;
-      color: white;
+    input{
+      background:#111827;
+      color:white;
     }
-    button {
-      cursor: pointer;
-      background: #00b4d8;
-      color: #000;
-      font-weight: bold;
+    button{
+      cursor:pointer;
+      background:#00b4d8;
+      color:#000;
+      font-weight:bold;
     }
-    .card {
-      background: #111827;
-      padding: 15px;
-      border-radius: 10px;
-      margin-top: 20px;
+    pre{
+      background:#111827;
+      padding:15px;
+      border-radius:10px;
+      overflow-x:auto;
+      margin-top:20px;
+      white-space:pre-wrap;
     }
-    pre {
-      background: #111827;
-      padding: 15px;
-      border-radius: 10px;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      margin-top: 10px;
+    .card{
+      background:#111827;
+      padding:15px;
+      border-radius:10px;
+      margin-top:20px;
     }
   </style>
 </head>
 <body>
-  <h1>Extrator de Dados CLX (Atualiza Dados)</h1>
 
-  <input id="urlInput" type="text" placeholder="Cole a URL aqui..." />
+  <h1>Extrator de Dados CLX</h1>
 
-  <button onclick="extrairDados()">Extrair / Atualizar Dados</button>
+  <input id="urlInput" type="text" placeholder="Cole a URL do site aqui...">
+
+  <button onclick="extrairDados()">Extrair Dados</button>
   <button onclick="gerarExcel()">Gerar Planilha Excel</button>
 
   <div id="resultado" class="card"></div>
@@ -76,11 +76,10 @@
         return;
       }
 
-      // Limpa dados anteriores antes de atualizar
-      res.innerHTML = "<b>🔄 Atualizando dados...</b>";
+      res.innerHTML = "Buscando dados...";
 
       try {
-        // Proxy para evitar CORS
+        // Proxy público para evitar CORS
         const proxy = "https://api.allorigins.win/raw?url=";
         const resposta = await fetch(proxy + encodeURIComponent(url));
         const html = await resposta.text();
@@ -89,29 +88,27 @@
         const doc = parser.parseFromString(html, "text/html");
 
         const titulo = doc.querySelector("title")?.innerText || "Sem título";
-        const links = [...doc.querySelectorAll("a")].map((a) => a.href);
-        const imagens = [...doc.querySelectorAll("img")].map((img) => img.src);
+        const links = [...doc.querySelectorAll("a")].map(a => a.href);
+        const imagens = [...doc.querySelectorAll("img")].map(img => img.src);
         const textos = doc.body.innerText.trim().slice(0, 3000);
 
-        // Salva os novos dados
         dados = { titulo, links, imagens, textos };
 
-        // Mostra na tela
         res.innerHTML = `
-          <h3>🔹 Título Atualizado:</h3>
+          <h3>Título:</h3>
           <pre>${titulo}</pre>
 
-          <h3>🔹 Links Encontrados:</h3>
+          <h3>Links:</h3>
           <pre>${JSON.stringify(links, null, 2)}</pre>
 
-          <h3>🔹 Imagens Encontradas:</h3>
+          <h3>Imagens:</h3>
           <pre>${JSON.stringify(imagens, null, 2)}</pre>
 
-          <h3>🔹 Texto Atualizado da Página:</h3>
+          <h3>Texto da Página:</h3>
           <pre>${textos}</pre>
         `;
       } catch (err) {
-        res.innerHTML = "<b>❌ Erro ao acessar esse site (CORS bloqueado)</b>";
+        res.innerHTML = "Erro ao acessar esse site. Alguns sites bloqueiam dados externos.";
       }
     }
 
@@ -131,13 +128,13 @@
 
       XLSX.utils.book_append_sheet(
         wb,
-        XLSX.utils.json_to_sheet(dados.links.map((l) => ({ Link: l }))),
+        XLSX.utils.json_to_sheet(dados.links.map(l => ({ Link: l }))),
         "Links"
       );
 
       XLSX.utils.book_append_sheet(
         wb,
-        XLSX.utils.json_to_sheet(dados.imagens.map((i) => ({ Imagem: i }))),
+        XLSX.utils.json_to_sheet(dados.imagens.map(i => ({ Imagem: i }))),
         "Imagens"
       );
 
@@ -147,8 +144,9 @@
         "Texto"
       );
 
-      XLSX.writeFile(wb, "dados_site_atualizados.xlsx");
+      XLSX.writeFile(wb, "dados_extraidos.xlsx");
     }
   </script>
+
 </body>
 </html>
